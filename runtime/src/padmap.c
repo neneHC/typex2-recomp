@@ -35,22 +35,23 @@ static bool is_blazblue(void) {
 static bool is_goketsuji(void) { return !strcmp(game_id(), "goketsuji"); }
 /* KOF 2002 UM (NESiCAxLive) has A B C D on cabinet SHOT1-4 in a row, not KOF XII's 1 4 2 5 */
 static bool is_kof2002um(void) { return !strcmp(game_id(), "kof2002um"); }
-/* KOF's button A..D (0..3) as cabinet switch bits */
+/* KOF's button A..F (0..5) as cabinet switch bits */
 uint16_t x2_kof_button(int i) {
-    static const uint16_t xii[4] = {X2_BTN_A, X2_BTN_B, X2_BTN_C, X2_BTN_D};
-    static const uint16_t row[4] = {JVS_B1, JVS_B2, JVS_B3, JVS_B4};
+    static const uint16_t xii[6] = {X2_BTN_A, X2_BTN_B, X2_BTN_C, X2_BTN_D, JVS_B3, JVS_B6};
+    static const uint16_t row[6] = {JVS_B1, JVS_B2, JVS_B3, JVS_B4, JVS_B5, JVS_B6};
+    if (i < 0 || i >= 6) return 0;
     return is_kof2002um() ? row[i] : xii[i];
 }
 static uint16_t kof_button(int i) { return x2_kof_button(i); }
 
 /* what each game calls cabinet SHOT1-6 (labels for frontends) */
 static const char *const *shot_names(void) {
-    static const char *const kof[6] = {"A", "C", "3", "B", "D", "6"};
+    static const char *const kof[6] = {"A", "C", "E", "B", "D", "F"};
     static const char *const sf4[6] = {"LP", "MP", "HP", "LK", "MK", "HK"};
-    static const char *const bb[6] = {"A", "B", "C", "D", "5", "6"};
-    static const char *const sse[6] = {"A", "B", "C", "R", "5", "6"};
-    static const char *const gok[6] = {"LP", "HP", "3", "LK", "HK", "6"};
-    static const char *const k2002[6] = {"A", "B", "C", "D", "5", "6"};
+    static const char *const bb[6] = {"A", "B", "C", "D", "E", "F"};
+    static const char *const sse[6] = {"A", "B", "C", "R", "E", "F"};
+    static const char *const gok[6] = {"LP", "HP", "E", "LK", "HK", "F"};
+    static const char *const k2002[6] = {"A", "B", "C", "D", "E", "F"};
     if (is_kof2002um()) return k2002;
     if (is_goketsuji()) return gok;
     if (!strcmp(game_id(), "ssf4ae")) return sf4;
@@ -63,7 +64,7 @@ static const char *const *shot_names(void) {
 static uint16_t keys_bits(const char *s) {
     uint16_t v = 0;
     for (const char *p = s; *p; p++)
-        if ((*p | 0x20) >= 'a' && (*p | 0x20) <= 'd')
+        if ((*p | 0x20) >= 'a' && (*p | 0x20) <= 'f')
             v |= kof_button((*p | 0x20) - 'a');
         else
             for (unsigned k = 0; k < sizeof keys / sizeof keys[0]; k++)
@@ -118,9 +119,9 @@ const uint16_t *x2_padmap(void) {
             map[X2P_NORTH] = kof_button(2); /* RetroPad X */
             map[X2P_EAST] = kof_button(3);  /* RetroPad A */
             map[X2P_R2] = kof_button(0) | kof_button(1);
-            map[X2P_R1] = kof_button(2) | kof_button(3);
             map[X2P_L2] = kof_button(0) | kof_button(1) | kof_button(2);
-            map[X2P_L1] = kof_button(1) | kof_button(2) | kof_button(3);
+            map[X2P_L1] = kof_button(4);
+            map[X2P_R1] = kof_button(5);
         }
         /* L3 / R3 stay free: frontends commonly use them as hotkeys */
         const char *e = getenv("X2_PAD");
@@ -210,10 +211,10 @@ static void key_label(const char *keys, char out[16]) {
     const char *part[8];
     int n = 0;
     bool longer = false;
-    static const char *const letter[4] = {"A", "B", "C", "D"};
+    static const char *const letter[6] = {"A", "B", "C", "D", "E", "F"};
     for (const char *p = keys; *p && n < 8; p++) {
         int c = *p | 0x20;
-        const char *s = c >= 'a' && c <= 'd' ? letter[c - 'a'] : *p >= '1' && *p <= '6' ? nm[*p - '1'] : NULL;
+        const char *s = c >= 'a' && c <= 'f' ? letter[c - 'a'] : *p >= '1' && *p <= '6' ? nm[*p - '1'] : NULL;
         if (!s) continue;
         part[n++] = s;
         longer |= strlen(s) > 1;

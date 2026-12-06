@@ -50,7 +50,7 @@ key, press the new one), saved as `X2_KEYS` (see
 
 | Game | Layout |
 |---|---|
-| KOF XII / XIII / XIII Climax / '98 UM / '98 UM FE / 2002 UM | FinalBurn Neo's Neo Geo "Modern" pad, punches over kicks as in SSF4: A C (light and heavy punch) on Y X, B D (light and heavy kick) on B A. R2 = A+B, R1 = C+D, L2 = A+B+C, L1 = B+C+D. |
+| KOF XII / XIII / XIII Climax / '98 UM / '98 UM FE / 2002 UM | FinalBurn Neo's Neo Geo "Modern" pad, punches over kicks as in SSF4: A C (light and heavy punch) on Y X, B D (light and heavy kick) on B A. L1 = E, R1 = F, R2 = A+B, L2 = A+B+C. |
 | SSF4 AE | LP MP HP on Y X R1, LK MK HK on B A R2. L1 = three punches, L2 = three kicks. |
 | BlazBlue CS / CT, Chaos Breaker, Persona 4 Arena | A B C on Y X R1, D on B. A = B+C (throw), R2 = A+B (barrier), L1 = A+B+C, L2 = A+B+C+D. |
 | Samurai Shodown EoD | As BlazBlue, with R in place of D: A B C on Y X R1, R on B. A = B+C, R2 = A+B, L1 = A+B+C, L2 = A+B+C+R. |
@@ -66,7 +66,7 @@ screen (open it from the home screen) writes the presets below for you.
 
 | Value | Meaning |
 |---|---|
-| `a b c d` | KOF's A-D |
+| `a`-`f` | KOF's A-F |
 | `1`-`6` | cabinet SHOT1-6 |
 | `t` / `v` | test / service |
 | `-` | nothing |

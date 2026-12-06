@@ -1,6 +1,6 @@
 /** Controller layouts: what each game's cabinet buttons are called, its default layout (as
  *  runtime/src/padmap.c has it), and X2_PAD strings to and from a full button -> action map.
- *  X2_PAD keys: a b c d = KOF's A-D (cabinet buttons 1, 4, 2, 5; 1-4 in KOF 2002 UM), 1-6 = cabinet buttons 1-6,
+ *  X2_PAD keys: a b c d e f = KOF's A-F (cabinet buttons 1, 4, 2, 5, 3, 6; 1-6 in KOF 2002 UM), 1-6 = cabinet buttons 1-6,
  *  t = Test, v = Service. Button and action names are shown as they are; hints are i18n keys. */
 import type { ParseKeys } from "i18next";
 
@@ -35,6 +35,8 @@ const ACTIONS: Record<Family, Action[]> = {
     { keys: "b", name: "B", hint: "controls.hints.lightKick" },
     { keys: "c", name: "C", hint: "controls.hints.heavyPunch" },
     { keys: "d", name: "D", hint: "controls.hints.heavyKick" },
+    { keys: "e", name: "E" },
+    { keys: "f", name: "F" },
     { keys: "ab", name: "A + B", hint: "controls.hints.evade" },
     { keys: "cd", name: "C + D", hint: "controls.hints.blowback" },
     { keys: "bc", name: "B + C" },
@@ -69,7 +71,7 @@ const ACTIONS: Record<Family, Action[]> = {
 /** The games' defaults (padmap.c x2_padmap): FinalBurn Neo's Neo Geo pad for KOF, the panel's
  *  rows on Y X R1 / B A R2 for SF4 and BlazBlue. */
 const DEFAULTS: Record<Family, string> = {
-  kof: "west=a,south=b,north=c,east=d,r2=ab,r1=cd,l2=abc,l1=bcd,l3=-,r3=-",
+  kof: "west=a,south=b,north=c,east=d,r2=ab,r1=f,l2=abc,l1=e,l3=-,r3=-",
   sf4: "west=1,north=2,r1=3,south=4,east=5,r2=6,l1=123,l2=456,l3=-,r3=-",
   bb: "west=1,north=2,r1=3,south=4,east=23,r2=12,l1=123,l2=1234,l3=-,r3=-",
 };
@@ -83,7 +85,7 @@ function family(game: string): Family {
 export const actionsFor = (game: string) => ACTIONS[family(game)];
 
 /** The same keys in one spelling: sorted, no duplicates; "" for none. */
-const norm = (keys: string) => [...new Set(keys.toLowerCase().replace(/[^a-d1-6tv]/g, ""))].sort().join("");
+const norm = (keys: string) => [...new Set(keys.toLowerCase().replace(/[^a-f1-6tv]/g, ""))].sort().join("");
 
 export type Layout = Record<PadButton, string>;
 
