@@ -6,10 +6,15 @@ the games built from a checkout.
 
 ## Desktop (macOS, Linux, Windows)
 
+The recompiler and its tools are Rust: install it with [rustup](https://rustup.rs)
+(stable) first, on every system. CMake runs cargo for them, so `cmake --build`
+builds everything as before; `cargo build --release` at the top of the checkout
+builds only the Rust programs (into `target/`).
+
 macOS:
 
 ```sh
-brew install capstone sdl3 ffmpeg ninja pkg-config     # unicorn too, for tools/lifttest
+brew install sdl3 ffmpeg ninja pkg-config     # unicorn too, for tools/lifttest
 cmake -S . -B build -G Ninja
 cmake --build build --target x2recomp
 build/recompiler/x2recomp "<game dir>/game.exe" games/kof12/gen
@@ -18,12 +23,12 @@ cmake -S . -B build && cmake --build build
 
 Linux (Ubuntu 24.04; other distributions need the same packages): see the
 `linux` job in [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) for
-the package list. Configure with `-DX2_FETCH_CAPSTONE=ON` where the system's
-capstone is older than 5. SDL3 is built from the pinned release when the
-system has none.
+the package list. SDL3 is built from the pinned release when the system has
+none.
 
 Windows: MSYS2's CLANG64 environment with the packages listed in the
-`windows` job of the same file. The Windows port builds in CI but has not run
+`windows` job of the same file, and rustup's MSVC toolchain (CMake finds
+`cargo` in `%USERPROFILE%\.cargo\bin`). The Windows port builds in CI but has not run
 a game yet.
 
 Games are recompiled into `games/<id>/gen`: `kof12`, `kof13`, `kof13cl` (XIII
@@ -76,25 +81,30 @@ build-tools, no Gradle; one APK for every game, plus the RetroArch core.
 - `arc`: unpack `gamediskimg.arc`.
 - `kofarc`: list and extract KOF XIII's `media.kof`, decrypting TXAC entries
   with the game's `TypeXmulti/txac` key.
-- `lifttest`: differential test of the lifter against Unicorn.
+- `lifttest`: differential test of the lifter against Unicorn (installed with
+  pkg-config). Generate its tests from a game, then build and run it:
+  `build/recompiler/x2recomp <game.exe> build/lifttest/tests.c`,
+  `cmake -S . -B build && cmake --build build --target lifttest`,
+  `build/tools/lifttest <game.exe> [trials] [filter]`.
 - `fxdump`: list the compiled D3DX effects in a file (e.g. a `game.exe`).
 - `shadertest`: translate a folder of dumped shaders offline
   ([Debugging](Debugging.md#switches), `X2_SHADER_DUMP`).
-- `retro_host`: a minimal libretro frontend for testing the core; `--next
-  <game folder>` (repeatable) closes and reopens the core between games as
+- `retro_host`: a minimal libretro frontend for testing the core;
+  `--next <game folder>` (repeatable) closes and reopens the core between games as
   RetroArch does, to test switching games; `--reset N,M` calls Restart at
   those frames; `--state s600,l900` saves and loads a state; `--option K=V` /
   `--option-at N:K=V` change a core option as the menu does; `--touch
   F1-F2:x,y` holds a touch (fractions of the picture) between those frames.
 - `android/` (APK packaging, FFmpeg cross-build), `es-de/` (ES-DE system
-  files), `libretro/` (the core's info file), `version.sh`, `lint.sh`,
-  `wiki_sync.sh`.
+  files), `libretro/` (the core's info file), `version.sh`, `lint.sh`.
 
 The launcher: [Launcher → Developing](Launcher.md#developing). A release-style
 app with its kit: `launcher/scripts/stage-kit.sh && cd launcher && npx tauri
 build --config src-tauri/tauri.release.conf.json`.
 
 ## Contributing
+
+Changes are welcome: [Contributing](Contributing.md) says how to send one, what a pull request needs before it's opened, and why upstream beats keeping a fork.
 
 Agents and humans: read [`CLAUDE.md`](../CLAUDE.md) (also `AGENTS.md`) for the
 project rules. Style is `.clang-format` on new and changed lines only

@@ -7,6 +7,91 @@ Versions follow [semantic versioning](https://semver.org); before 1.0 a minor
 version may change how things work. Releases carry this project's code only:
 games are recompiled on your computer from your own files.
 
+## Unreleased
+
+- **The recompiler is Rust.** `x2recomp` and the archive tools (`arc`, `kofarc`, and the
+  lifter test) moved from C++ to Rust; the C they generate is byte for byte what the C++
+  version wrote, for every game. Capstone is now built into `x2recomp` (5.0.6, from its Rust
+  crate), so the launcher's kit carries no Capstone library, and building from source needs
+  Rust ([rustup](https://rustup.rs)) instead of a Capstone package.
+
+- **No more C++ in the build.** The Vulkan renderer compiles its shaders to SPIR-V with a small
+  compiler of its own (`gfx/glsl_spv.c`) instead of glslang, so building needs only a C compiler
+  and Rust, and the Android packs and RetroArch core no longer carry the C++ library. Shaders
+  compiled once are cached in a new file: the first run of each game after updating compiles
+  them again.
+
+- **Documentation in nine languages** at https://x2recomp.pablosouza.dev/: English plus Spanish,
+  French, Portuguese (Brazil and Portugal), German, Japanese, Korean and Simplified Chinese. Each
+  translated page shows the date of the English version it follows and links to the English page,
+  which is always the most accurate and current.
+
+- **Full screen at start works with a changed display mode.** A game set to start in full
+  screen with a display mode of its own (a CRT at 640×480, for example) flickered and showed the
+  picture too large until F11 was pressed twice; it now goes full screen cleanly
+  ([#19](https://github.com/PabloVSouza/typex2-recomp/issues/19)). On a desktop smaller than
+  1280×720 the window also fits the screen.
+
+## 0.9.7 - 2026-12-17
+
+- **Controllers start with the console layouts.** Each game's default controller layout is now
+  the one its PS3 / Xbox 360 version uses, in the app, the player and the RetroArch core:
+  - Every KOF: light punch (A) on Square / X, heavy punch (C) on Triangle / Y, light kick (B) on
+    Cross / A, heavy kick (D) on Circle / B, as before; the shoulders now as KOF XII / XIII on
+    consoles: L1 both punches (A+C), L2 both kicks (B+D), R1 evade (A+B), R2 blowback (C+D).
+    Gouketsuji Ichizoku Matsuri follows them.
+  - BlazBlue CS / CT, Chaos Breaker, Samurai Shodown EoD: A Square, B Triangle, C Circle, D
+    Cross (BlazBlue CS on PS3); the throw (B+C) moves from Circle to R1.
+  - Persona 4 Arena: A (light attack) Square, B (heavy attack) Cross, C (light Persona) Triangle,
+    D (heavy Persona) Circle.
+  - Super Street Fighter IV already had its console layout.
+
+  The keyboard's default keys follow: the pad's L1 / R1 and L2 / R2 are the ends of its two rows.
+  Games or players with a layout of their own keep it. A + C and B + D are new choices in the
+  layout editor and for touch buttons.
+
+## 0.9.6 - 2026-12-17
+
+- **Set up your controls once, in Settings → Controllers.** Pick each player's controller (any
+  connected one, by name, or the keyboard) and its button names (Xbox or PlayStation, detected
+  from the controller or chosen by hand). Pick the layout: a controller, or an arcade stick
+  (4 in a row, 3 + 3, 4 + 4, or 4 + 4 with LB / LT first), which puts each game's buttons on the
+  stick's rows as on the cabinet (KOF's A C over B D, Street Fighter's punches over kicks,
+  BlazBlue's A B C over D). Then fine-tune single buttons per kind of game (KOF and others,
+  Street Fighter IV, BlazBlue and others) on the picture of your controller or stick.
+- **Every game follows these settings.** A game's page shows what it gets, and *Customize for
+  this game* gives it controls of its own, starting from these. Games set up before keep their
+  layout, as customized.
+- **Player 2 can have a layout of their own**, for the second controller or the keyboard's
+  player 2 keys (the same as player 1 unless you change it).
+- **The keyboard is drawn with both players' keys** in their colours, so a shared keyboard shows
+  at a glance which keys are taken, and a key both players use stands out.
+- **A Settings page.** The launcher's settings in one place, in tabs: General (language,
+  updates, data folder, command line), Controllers and, on computers, Build. About now only says
+  what the launcher is.
+- **The controller picture fits phones and tablets.** On a narrow screen (a phone, a tablet held
+  upright) its labels were too small to read; it now shows the controller alone, larger, with a
+  list of its buttons and what each does under it.
+- **For the command line:** `X2_PAD2` (player 2's layout), `X2_PLAYER1` / `X2_PLAYER2` (each
+  player's controller by name, or `keyboard`) and `x2-player --list-pads`; see
+  [Debugging](docs/Debugging.md#switches).
+
+## 0.9.5 - 2026-12-17
+
+- **Set up your controller on a picture of it.** The launcher's game page now draws a controller
+  with what each button does in that game (A, A + B, throw, ...), and lights up the buttons you
+  hold. Click a button on it to choose what it presses. Button names follow your controller:
+  Xbox (A B X Y, LB RB LT RT) or PlayStation (✕ ○ □ △, L1 R1 L2 R2), detected once you press a
+  button on it, or chosen by hand. The list of actions with Assign stays below the picture.
+- **KOF's spare buttons E and F can go on the pad.** The cabinet panel has six buttons and KOF
+  uses four; `e` and `f` in `X2_PAD`, and E and F in the launcher's controls screen, send the
+  other two, so a 6-button layout no longer needs a modified build. The default layout is
+  unchanged ([Controls](docs/Controls.md#x2_pad) has an example with E on L1 and F on R1).
+- **The launcher's controls screen fits Chaos Breaker and Persona 4 Arena.** It treated them as
+  KOF games: it showed KOF's buttons, and a layout saved there sent C to the wrong cabinet
+  button. They now get the BlazBlue panel they play on (A B C D), as the games themselves do.
+  If you saved a layout for either game in the launcher, reset it on its game page.
+
 ## 0.9.4 - 2026-12-14
 
 - **Chaos Breaker has its music.** The game plays its background music as MIDI files through

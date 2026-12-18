@@ -3,6 +3,8 @@ build/
 build-*/
 cmake-build-*/
 compile_commands.json
+# cargo output of the Rust workspace (recompiler, tools) when built outside CMake
+/target/
 
 # Generated per-game C (lifted from copyrighted executables)
 games/*/gen/
@@ -33,3 +35,8 @@ Thumbs.db
 *~
 .cache/
 .clangd/
+
+# The documentation site (docs/.vitepress): its packages and output
+docs/node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/

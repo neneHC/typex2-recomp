@@ -333,6 +333,26 @@ const char *x2_platform_cache_base(void) {
 #endif
 }
 
+/* x2-player --list-pads (the launcher's controller choice): "pad <name>" per controller SDL sees */
+int x2_list_pads(void) {
+    if (!SDL_Init(SDL_INIT_GAMEPAD)) {
+        fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+        return 1;
+    }
+    /* some (Bluetooth on macOS) show up after the first events */
+    for (Uint64 end = SDL_GetTicks() + 300; SDL_GetTicks() < end;) {
+        SDL_PumpEvents();
+        SDL_Delay(10);
+    }
+    int n = 0;
+    SDL_JoystickID *ids = SDL_GetGamepads(&n);
+    for (int i = 0; i < n; i++) printf("pad %s\n", SDL_GetGamepadNameForID(ids[i]));
+    SDL_free(ids);
+    fflush(stdout);
+    SDL_Quit();
+    return 0;
+}
+
 int x2_read_pad_input(void) {
     /* the launcher keeps focus (macOS does not give it to a process started in the background) */
     SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
@@ -389,7 +409,7 @@ int x2_read_pad_input(void) {
     return 0;
 }
 
-static u16 pad_bits(SDL_Gamepad *g) {
+static u16 pad_bits(SDL_Gamepad *g, int player) {
     if (!g) return 0;
     u16 v = 0;
     const int dead = 16000;
@@ -398,8 +418,8 @@ static u16 pad_bits(SDL_Gamepad *g) {
     if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_DOWN) || ly > dead) v |= JVS_DOWN;
     if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_LEFT) || lx < -dead) v |= JVS_LEFT;
     if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_RIGHT) || lx > dead) v |= JVS_RIGHT;
-    /* buttons per padmap.h (default: FBNeo's Neo Geo pad layout, or X2_PAD) */
-    const u16 *map = x2_padmap();
+    /* buttons per padmap.h (default: FBNeo's Neo Geo pad layout, or X2_PAD / X2_PAD2) */
+    const u16 *map = x2_padmap_player(player);
     static const SDL_GamepadButton face[4] = {SDL_GAMEPAD_BUTTON_SOUTH, SDL_GAMEPAD_BUTTON_EAST, SDL_GAMEPAD_BUTTON_WEST,
                                               SDL_GAMEPAD_BUTTON_NORTH};
     for (int i = 0; i < 4; i++)
@@ -548,7 +568,7 @@ static void keymap_init(void) {
 /* a player's keys as cabinet bits; *coin set while their coin key is down */
 static u16 key_bits(const bool *k, int p, bool *coin) {
     static const u16 dirs[KA_PAD] = {JVS_UP, JVS_DOWN, JVS_LEFT, JVS_RIGHT, JVS_START, 0};
-    const u16 *map = x2_padmap();
+    const u16 *map = x2_padmap_player(p);
     u16 v = 0;
     for (int a = 0; a < KA_COUNT; a++) {
         SDL_Scancode sc = keymap[p][a];
@@ -571,12 +591,12 @@ static void update_inputs(void) {
     bool kcoin1 = false, kcoin2 = false;
     u16 p1 = key_bits(k, 0, &kcoin1), p2 = key_bits(k, 1, &kcoin2);
     if (k[SDL_SCANCODE_F1]) p1 |= JVS_SERVICE;
-    p1 |= pad_bits(pads[0]);
+    p1 |= pad_bits(pads[0], 0);
     u16 touch_bits;
     bool touch_coin, touch_test;
     x2_touch_state(&touch_bits, &touch_coin, &touch_test);
     p1 |= touch_bits;
-    p2 |= pad_bits(pads[1]);
+    p2 |= pad_bits(pads[1], 1);
     bool coin1 = kcoin1 || touch_coin || (pads[0] && SDL_GetGamepadButton(pads[0], SDL_GAMEPAD_BUTTON_BACK));
     bool coin2 = kcoin2 || (pads[1] && SDL_GetGamepadButton(pads[1], SDL_GAMEPAD_BUTTON_BACK));
     /* Test from the pad: a button mapped to it (X2_PAD), or Back held down */
@@ -589,12 +609,44 @@ static void update_inputs(void) {
     jvs_set_inputs(k[SDL_SCANCODE_F2] || script_test || touch_test || pad_test ? JVS_SYS_TEST : 0, p1, p2, coin1, coin2);
 }
 
+/* a controller name the launcher wrote (X2_PLAYER1 / 2) against SDL's: case ignored, either one
+ * containing the other (the Gamepad API and SDL spell some names a little differently) */
+static bool pad_name_matches(const char *want, const char *name) {
+    if (!want || !name || !*want || !*name) return false;
+    char a[128], b[128];
+    size_t i = 0;
+    for (; want[i] && i < sizeof a - 1; i++) a[i] = (char)SDL_tolower((unsigned char)want[i]);
+    a[i] = 0;
+    for (i = 0; name[i] && i < sizeof b - 1; i++) b[i] = (char)SDL_tolower((unsigned char)name[i]);
+    b[i] = 0;
+    return strstr(a, b) || strstr(b, a);
+}
+
+/* each player's controller: X2_PLAYER1 / X2_PLAYER2 name one ("keyboard": none, the player uses
+ * the keyboard); the others, and a named one not connected, go in connection order */
 static void open_pads(void) {
     int n = 0;
     SDL_JoystickID *ids = SDL_GetGamepads(&n);
+    const char *want[2] = {getenv("X2_PLAYER1"), getenv("X2_PLAYER2")};
+    bool used[16] = {0}, keyboard[2] = {0};
+    int pick[2] = {-1, -1};
+    if (n > 16) n = 16;
+    for (int p = 0; p < 2; p++) {
+        if (!want[p] || !*want[p]) continue;
+        if (!SDL_strcasecmp(want[p], "keyboard")) {
+            keyboard[p] = true;
+            continue;
+        }
+        for (int i = 0; i < n && pick[p] < 0; i++)
+            if (!used[i] && pad_name_matches(want[p], SDL_GetGamepadNameForID(ids[i]))) pick[p] = i, used[i] = true;
+        if (pick[p] < 0) x2_log("X2_PLAYER%d: no controller \"%s\" connected", p + 1, want[p]);
+    }
+    for (int p = 0; p < 2; p++)
+        for (int i = 0; i < n && pick[p] < 0 && !keyboard[p]; i++)
+            if (!used[i]) pick[p] = i, used[i] = true;
     for (int i = 0; i < 2; i++) {
         if (pads[i]) { SDL_CloseGamepad(pads[i]); pads[i] = NULL; }
-        if (i < n) pads[i] = SDL_OpenGamepad(ids[i]);
+        if (pick[i] >= 0) pads[i] = SDL_OpenGamepad(ids[pick[i]]);
         if (pads[i]) {
             char *m = SDL_GetGamepadMapping(pads[i]);
             x2_log("pad %d: %s (%s)", i, SDL_GetGamepadName(pads[i]), m ? m : "no mapping");
@@ -625,13 +677,27 @@ int x2_platform_run(X2Thread *guest, bool start_fullscreen) {
 #ifdef X2_VULKAN
     use_vk = !(getenv("X2_RENDERER") && !strcmp(getenv("X2_RENDERER"), "gl"));
 #endif
-    win = SDL_CreateWindow("Type X2 recomp", 1280, 720,
+    /* The window starts windowed and hidden when it goes full screen: full screen comes after the
+     * renderer and the display mode are set up, as F11 does it. Created full screen, the window took
+     * the desktop's size and then the display mode switch (X2_DISPLAY_MODE: a CRT at 640x480 on
+     * Windows) flickered and left the picture too large until F11 was pressed twice (#19). */
+    int win_w = 1280, win_h = 720;
+    SDL_Rect usable;
+    if (SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable) && usable.w > 0 && usable.h > 0 &&
+        (usable.w < win_w || usable.h < win_h)) { /* a small desktop: a 16:9 window that fits */
+        win_w = usable.w * 9 / 10;
+        win_h = win_w * 9 / 16;
+        if (win_h > usable.h * 9 / 10) {
+            win_h = usable.h * 9 / 10;
+            win_w = win_h * 16 / 9;
+        }
+    }
+    win = SDL_CreateWindow("Type X2 recomp", win_w, win_h,
                            (use_metal ? SDL_WINDOW_METAL
                             : use_vk  ? SDL_WINDOW_VULKAN
                                       : SDL_WINDOW_OPENGL) |
                                SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY |
-                               (fullscreen ? SDL_WINDOW_FULLSCREEN : 0) |
-                               (getenv("X2_NOPRESENT") ? SDL_WINDOW_HIDDEN : 0));
+                               (fullscreen || getenv("X2_NOPRESENT") ? SDL_WINDOW_HIDDEN : 0));
     if (!win) x2_fatal("SDL_CreateWindow: %s", SDL_GetError());
 #ifdef X2_METAL
     if (use_metal) {
@@ -642,7 +708,7 @@ int x2_platform_run(X2Thread *guest, bool start_fullscreen) {
             if (view) SDL_Metal_DestroyView(view);
             SDL_WindowFlags fl = SDL_GetWindowFlags(win);
             SDL_DestroyWindow(win);
-            win = SDL_CreateWindow("Type X2 recomp", 1280, 720, (fl & ~SDL_WINDOW_METAL) | SDL_WINDOW_OPENGL);
+            win = SDL_CreateWindow("Type X2 recomp", win_w, win_h, (fl & ~SDL_WINDOW_METAL) | SDL_WINDOW_OPENGL);
             if (!win) x2_fatal("SDL_CreateWindow: %s", SDL_GetError());
         }
     }
@@ -653,7 +719,7 @@ int x2_platform_run(X2Thread *guest, bool start_fullscreen) {
         use_vk = false;
         SDL_WindowFlags fl = SDL_GetWindowFlags(win);
         SDL_DestroyWindow(win);
-        win = SDL_CreateWindow("Type X2 recomp", 1280, 720, (fl & ~SDL_WINDOW_VULKAN) | SDL_WINDOW_OPENGL);
+        win = SDL_CreateWindow("Type X2 recomp", win_w, win_h, (fl & ~SDL_WINDOW_VULKAN) | SDL_WINDOW_OPENGL);
         if (!win) x2_fatal("SDL_CreateWindow: %s", SDL_GetError());
     }
 #endif
@@ -685,6 +751,11 @@ int x2_platform_run(X2Thread *guest, bool start_fullscreen) {
             x2_log("full screen in display mode %dx%d@%.0f", mode.w, mode.h, mode.refresh_rate);
         else
             x2_log("no display mode near %s: %s", dm, SDL_GetError());
+    }
+    if (fullscreen) {
+        SDL_SetWindowFullscreen(win, true);
+        if (!getenv("X2_NOPRESENT")) SDL_ShowWindow(win);
+        SDL_SyncWindow(win);
     }
 
     /* audio is opened (and retried) off the main loop: CoreAudio calls can

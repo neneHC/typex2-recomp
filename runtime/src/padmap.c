@@ -10,15 +10,16 @@
 #include "gfx/gfx.h"
 #include "jvs.h"
 
-static uint16_t map[X2P_COUNT];
-static int ready;
+/* per player: X2_PAD, and X2_PAD2 for player 2 when set (else player 2 follows X2_PAD) */
+static uint16_t maps[2][X2P_COUNT];
+static int ready[2];
 
 static const char *const names[X2P_COUNT] = {"south", "east", "west", "north", "l1", "r1", "l2", "r2", "l3", "r3"};
 static const struct {
     char key;
     uint16_t bit;
 } keys[] = {
-    /* the cabinet button number (letters a-d: KOF's A-D, kof_button below) */
+    /* the cabinet button number (letters a-f: KOF's A-F, kof_button below) */
     {'1', JVS_B1}, {'2', JVS_B2}, {'3', JVS_B3},      {'4', JVS_B4},
     {'5', JVS_B5}, {'6', JVS_B6}, {'t', X2_PAD_TEST}, {'v', JVS_SERVICE},
 };
@@ -35,7 +36,8 @@ static bool is_blazblue(void) {
 static bool is_goketsuji(void) { return !strcmp(game_id(), "goketsuji"); }
 /* KOF 2002 UM (NESiCAxLive) has A B C D on cabinet SHOT1-4 in a row, not KOF XII's 1 4 2 5 */
 static bool is_kof2002um(void) { return !strcmp(game_id(), "kof2002um"); }
-/* KOF's button A..F (0..5) as cabinet switch bits */
+/* KOF's button A..F (0..5) as cabinet switch bits; E F are the panel's two spare buttons, SHOT3 and
+   SHOT6 (KOF 2002 UM: SHOT5, SHOT6), for players who map them */
 uint16_t x2_kof_button(int i) {
     static const uint16_t xii[6] = {X2_BTN_A, X2_BTN_B, X2_BTN_C, X2_BTN_D, JVS_B3, JVS_B6};
     static const uint16_t row[6] = {JVS_B1, JVS_B2, JVS_B3, JVS_B4, JVS_B5, JVS_B6};
@@ -48,9 +50,9 @@ static uint16_t kof_button(int i) { return x2_kof_button(i); }
 static const char *const *shot_names(void) {
     static const char *const kof[6] = {"A", "C", "E", "B", "D", "F"};
     static const char *const sf4[6] = {"LP", "MP", "HP", "LK", "MK", "HK"};
-    static const char *const bb[6] = {"A", "B", "C", "D", "E", "F"};
-    static const char *const sse[6] = {"A", "B", "C", "R", "E", "F"};
-    static const char *const gok[6] = {"LP", "HP", "E", "LK", "HK", "F"};
+    static const char *const bb[6] = {"A", "B", "C", "D", "5", "6"};
+    static const char *const sse[6] = {"A", "B", "C", "R", "5", "6"};
+    static const char *const gok[6] = {"LP", "HP", "3", "LK", "HK", "6"};
     static const char *const k2002[6] = {"A", "B", "C", "D", "E", "F"};
     if (is_kof2002um()) return k2002;
     if (is_goketsuji()) return gok;
@@ -72,7 +74,7 @@ static uint16_t keys_bits(const char *s) {
     return v;
 }
 
-static void parse(const char *spec) {
+static void parse(const char *spec, uint16_t *map) {
     char buf[256];
     snprintf(buf, sizeof buf, "%s", spec);
     for (char *save = NULL, *tok = strtok_r(buf, ", ", &save); tok; tok = strtok_r(NULL, ", ", &save)) {
@@ -83,7 +85,7 @@ static void parse(const char *spec) {
         for (int i = 0; i < X2P_COUNT; i++)
             if (!strcasecmp(tok, names[i])) b = i;
         if (b < 0) {
-            x2_log("X2_PAD: unknown button '%s'", tok);
+            x2_log("X2_PAD%s: unknown button '%s'", map == maps[1] ? "2" : "", tok);
             continue;
         }
         map[b] = keys_bits(eq + 1);
@@ -91,12 +93,16 @@ static void parse(const char *spec) {
 }
 
 void x2_padmap_reload(void) {
-    memset(map, 0, sizeof map);
-    ready = 0;
+    memset(maps, 0, sizeof maps);
+    ready[0] = ready[1] = 0;
 }
 
-const uint16_t *x2_padmap(void) {
-    if (!ready) {
+const uint16_t *x2_padmap(void) { return x2_padmap_player(0); }
+
+const uint16_t *x2_padmap_player(int player) {
+    int p = player == 1;
+    uint16_t *map = maps[p];
+    if (!ready[p]) {
         if (!strcmp(game_id(), "ssf4ae")) {
             /* six buttons: punches on the top row (Y X R1), kicks below (B A R2),
              * L1 / L2 all three punches / kicks */
@@ -105,11 +111,15 @@ const uint16_t *x2_padmap(void) {
             map[X2P_L1] = JVS_B1 | JVS_B2 | JVS_B3;
             map[X2P_L2] = JVS_B4 | JVS_B5 | JVS_B6;
         } else if (is_blazblue()) {
-            /* the arcade "Type B" panel: A B C on the top row (Y X R1), D below A
-             * (B); the rest are its common combinations: throw B+C (A),
-             * barrier A+B (R2), rapid cancel A+B+C (L1), A+B+C+D (L2) */
-            map[X2P_WEST] = JVS_B1, map[X2P_NORTH] = JVS_B2, map[X2P_R1] = JVS_B3, map[X2P_SOUTH] = JVS_B4;
-            map[X2P_EAST] = JVS_B2 | JVS_B3;
+            /* the face buttons as on the consoles: BlazBlue CS on PS3 has A Square, B Triangle,
+             * C Circle, D Cross; Persona 4 Arena A Square, B Cross, C Triangle, D Circle. The
+             * shoulders hold common combinations: throw B+C (R1), barrier A+B (R2), rapid cancel
+             * A+B+C (L1), A+B+C+D (L2) */
+            if (!strcmp(game_id(), "p4u"))
+                map[X2P_WEST] = JVS_B1, map[X2P_SOUTH] = JVS_B2, map[X2P_NORTH] = JVS_B3, map[X2P_EAST] = JVS_B4;
+            else
+                map[X2P_WEST] = JVS_B1, map[X2P_NORTH] = JVS_B2, map[X2P_EAST] = JVS_B3, map[X2P_SOUTH] = JVS_B4;
+            map[X2P_R1] = JVS_B2 | JVS_B3;
             map[X2P_R2] = JVS_B1 | JVS_B2;
             map[X2P_L1] = JVS_B1 | JVS_B2 | JVS_B3;
             map[X2P_L2] = JVS_B1 | JVS_B2 | JVS_B3 | JVS_B4;
@@ -118,15 +128,18 @@ const uint16_t *x2_padmap(void) {
             map[X2P_SOUTH] = kof_button(1); /* RetroPad B */
             map[X2P_NORTH] = kof_button(2); /* RetroPad X */
             map[X2P_EAST] = kof_button(3);  /* RetroPad A */
-            map[X2P_R2] = kof_button(0) | kof_button(1);
-            map[X2P_L2] = kof_button(0) | kof_button(1) | kof_button(2);
-            map[X2P_L1] = kof_button(4);
-            map[X2P_R1] = kof_button(5);
+            /* the shoulders as KOF XII / XIII's Xbox 360 and PS3 defaults: both punches (L1), both
+             * kicks (L2), evade A+B (R1), blowback C+D (R2) */
+            map[X2P_L1] = kof_button(0) | kof_button(2);
+            map[X2P_L2] = kof_button(1) | kof_button(3);
+            map[X2P_R1] = kof_button(0) | kof_button(1);
+            map[X2P_R2] = kof_button(2) | kof_button(3);
         }
         /* L3 / R3 stay free: frontends commonly use them as hotkeys */
-        const char *e = getenv("X2_PAD");
-        if (e && *e) parse(e);
-        ready = 1;
+        const char *e = getenv("X2_PAD"), *e2 = getenv("X2_PAD2");
+        if (p && e2 && *e2) e = e2;
+        if (e && *e) parse(e, map);
+        ready[p] = 1;
     }
     return map;
 }

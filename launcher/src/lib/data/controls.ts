@@ -1,28 +1,27 @@
 /** Controller layouts: what each game's cabinet buttons are called, its default layout (as
  *  runtime/src/padmap.c has it), and X2_PAD strings to and from a full button -> action map.
- *  X2_PAD keys: a b c d e f = KOF's A-F (cabinet buttons 1, 4, 2, 5, 3, 6; 1-6 in KOF 2002 UM), 1-6 = cabinet buttons 1-6,
+ *  X2_PAD keys: a-f = KOF's A-F (cabinet buttons 1, 4, 2, 5, 3, 6; 1-6 in KOF 2002 UM), 1-6 = cabinet buttons 1-6,
  *  t = Test, v = Service. Button and action names are shown as they are; hints are i18n keys. */
 import type { ParseKeys } from "i18next";
 
 export type PadButton = "south" | "east" | "west" | "north" | "l1" | "r1" | "l2" | "r2" | "l3" | "r3";
 
-export const PAD_BUTTONS: { id: PadButton; label: string }[] = [
-  { id: "south", label: "A / ✕" },
-  { id: "east", label: "B / ○" },
-  { id: "west", label: "X / □" },
-  { id: "north", label: "Y / △" },
-  { id: "l1", label: "LB / L1" },
-  { id: "r1", label: "RB / R1" },
-  { id: "l2", label: "LT / L2" },
-  { id: "r2", label: "RT / R2" },
-  { id: "l3", label: "L3" },
-  { id: "r3", label: "R3" },
-];
+/** How the connected controller names its buttons: Xbox (and most PC pads), PlayStation, or
+ *  both names when no controller has been seen. */
+export type PadKind = "xbox" | "playstation" | "generic";
+
+const LABELS: Record<PadKind, Record<PadButton, string>> = {
+  xbox: { south: "A", east: "B", west: "X", north: "Y", l1: "LB", r1: "RB", l2: "LT", r2: "RT", l3: "LS", r3: "RS" },
+  playstation: { south: "✕", east: "○", west: "□", north: "△", l1: "L1", r1: "R1", l2: "L2", r2: "R2", l3: "L3", r3: "R3" },
+  generic: { south: "A / ✕", east: "B / ○", west: "X / □", north: "Y / △", l1: "LB / L1", r1: "RB / R1", l2: "LT / L2", r2: "RT / R2", l3: "L3", r3: "R3" },
+};
+
+export const PAD_BUTTONS: { id: PadButton; label: string }[] = (Object.keys(LABELS.generic) as PadButton[]).map((id) => ({ id, label: LABELS.generic[id] }));
 
 /** A cabinet action: the X2_PAD keys it presses, its name (shown as it is, or an i18n key) and a hint. */
 export interface Action { keys: string; name?: string; nameKey?: ParseKeys; hint?: ParseKeys }
 
-type Family = "kof" | "sf4" | "bb";
+export type Family = "kof" | "sf4" | "bb";
 
 const SYSTEM: Action[] = [
   { keys: "t", nameKey: "controls.test", hint: "controls.hints.test" },
@@ -39,6 +38,8 @@ const ACTIONS: Record<Family, Action[]> = {
     { keys: "f", name: "F" },
     { keys: "ab", name: "A + B", hint: "controls.hints.evade" },
     { keys: "cd", name: "C + D", hint: "controls.hints.blowback" },
+    { keys: "ac", name: "A + C" },
+    { keys: "bd", name: "B + D" },
     { keys: "bc", name: "B + C" },
     { keys: "abc", name: "A + B + C" },
     { keys: "bcd", name: "B + C + D" },
@@ -68,17 +69,22 @@ const ACTIONS: Record<Family, Action[]> = {
   ],
 };
 
-/** The games' defaults (padmap.c x2_padmap): FinalBurn Neo's Neo Geo pad for KOF, the panel's
- *  rows on Y X R1 / B A R2 for SF4 and BlazBlue. */
+/** The games' defaults (padmap.c x2_padmap), their console versions' pads: KOF XII / XIII's on
+ *  Xbox 360 and PS3 for every KOF, SSF4's, BlazBlue CS's on PS3 (Persona 4 Arena its own). */
 const DEFAULTS: Record<Family, string> = {
-  kof: "west=a,south=b,north=c,east=d,r2=ab,r1=f,l2=abc,l1=e,l3=-,r3=-",
+  kof: "west=a,south=b,north=c,east=d,l1=ac,l2=bd,r1=ab,r2=cd,l3=-,r3=-",
   sf4: "west=1,north=2,r1=3,south=4,east=5,r2=6,l1=123,l2=456,l3=-,r3=-",
-  bb: "west=1,north=2,r1=3,south=4,east=23,r2=12,l1=123,l2=1234,l3=-,r3=-",
+  bb: "west=1,north=2,east=3,south=4,r1=23,r2=12,l1=123,l2=1234,l3=-,r3=-",
 };
+const GAME_DEFAULTS: Record<string, string> = {
+  p4u: "west=1,south=2,north=3,east=4,r1=23,r2=12,l1=123,l2=1234,l3=-,r3=-",
+};
+const defaultPad = (game: string) => GAME_DEFAULTS[game] ?? DEFAULTS[family(game)];
 
-function family(game: string): Family {
+export function family(game: string): Family {
   if (game === "ssf4ae") return "sf4";
-  if (game === "bbcs" || game === "bbct" || game === "sse") return "bb"; // Samurai Shodown EoD: the same panel
+  // the BlazBlue panel, as padmap.c is_blazblue(): Chaos Breaker, Persona 4 Arena, Samurai Shodown EoD too
+  if (["bbcs", "bbct", "chaosbreaker", "p4u", "sse"].includes(game)) return "bb";
   return "kof";
 }
 
@@ -100,7 +106,7 @@ function parse(pad: string, into: Layout): Layout {
 /** The layout an X2_PAD string gives: the game's default with the string's buttons on top, as
  *  the runtime reads it ("" is the default). */
 export function layoutOf(game: string, pad: string): Layout {
-  const base = parse(DEFAULTS[family(game)], Object.fromEntries(PAD_BUTTONS.map((b) => [b.id, ""])) as Layout);
+  const base = parse(defaultPad(game), Object.fromEntries(PAD_BUTTONS.map((b) => [b.id, ""])) as Layout);
   return parse(pad, base);
 }
 
@@ -114,7 +120,15 @@ export const isDefault = (game: string, layout: Layout) => padOf(layout) === pad
 /** The buttons pressing an action, in PAD_BUTTONS order. */
 export const buttonsFor = (layout: Layout, keys: string) => PAD_BUTTONS.filter((b) => layout[b.id] === norm(keys)).map((b) => b.id);
 
-export const buttonLabel = (id: PadButton) => PAD_BUTTONS.find((b) => b.id === id)?.label ?? id;
+export const buttonLabel = (id: PadButton, kind: PadKind = "generic") => LABELS[kind][id] ?? id;
+
+/** Whether a game has controls of its own, as config.rs owns_controls: unset (settings saved before
+ *  the controller settings) means its own if a layout or keys are already set. */
+export const ownsControls = (s: { pad: string; pad2?: string; keys: string; own_controls?: boolean | null }) =>
+  s.own_controls ?? (!!s.pad.trim() || !!s.pad2?.trim() || !!s.keys.trim());
+
+/** The game's action a button's keys press (undefined: none, or a combination no action names). */
+export const actionOf = (game: string, keys: string) => (keys ? actionsFor(game).find((a) => norm(a.keys) === norm(keys)) : undefined);
 
 /** The layout with `button` pressing `keys` (taken off whatever it pressed before). */
 export const assign = (layout: Layout, button: PadButton, keys: string): Layout => ({ ...layout, [button]: norm(keys) });

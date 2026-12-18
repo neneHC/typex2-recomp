@@ -16,7 +16,8 @@
     "export": "Exportar",
     "tools": "Herramientas",
     "log": "Registro",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "settings": "Ajustes"
   },
   "jobs": {
     "build": "Compilación",
@@ -163,7 +164,7 @@
     "title": "Controles",
     "description": "Qué botón del mando pulsa cada uno de los botones de la recreativa.",
     "layout": "Configuración",
-    "layoutText": "Un punto de partida; cambia botones sueltos más abajo.",
+    "layoutText": "Un mando o un stick arcade: pone en él los botones del juego. Cambia botones sueltos abajo.",
     "custom": "Personalizada",
     "assign": "Asignar",
     "pressButton": "Pulsa un botón del mando…",
@@ -196,7 +197,50 @@
       "throw": "agarre"
     },
     "controller": "Mando",
-    "keyboard": "Teclado"
+    "keyboard": "Teclado",
+    "connected": "Mando: {{name}}",
+    "noPad": "Aún no se ha detectado ningún mando",
+    "unknownPad": "No se conocen los nombres de sus botones: elige Xbox o PlayStation según los que lleva impresos.",
+    "buttonNames": "Nombres de los botones",
+    "buttonNamesText": "Conecta un mando y pulsa cualquier botón: abajo aparecen los nombres de sus botones. O elígelos tú.",
+    "auto": "Automático",
+    "diagram": "Esquema del mando",
+    "move": "Mover",
+    "coin": "Moneda",
+    "start": "Start",
+    "nothing": "Nada",
+    "pickTitle": "Cambiar un botón",
+    "pick": "Haz clic en un botón del dibujo y elige qué pulsa.",
+    "presses": "{{button}} pulsa",
+    "buttonNamesDetected": "Los nombres siguen a este mando; elige otros si no coinciden con los que lleva impresos.",
+    "arts": {
+      "pad": "Mando",
+      "stick4": "Stick arcade: 4 en fila",
+      "stick33": "Stick arcade: 3 + 3",
+      "stick44": "Stick arcade: 4 + 4",
+      "stick44l": "Stick arcade: 4 + 4, LB / LT primero"
+    },
+    "customize": "Personalizar para este juego",
+    "customizeOn": "Este juego tiene su propia distribución y teclas. Desactívalo para volver a seguir Ajustes → Mandos.",
+    "customizeOff": "Este juego sigue Ajustes → Mandos. Actívalo para cambiar sus botones aquí.",
+    "setupText": "Configúralo una vez en Ajustes → Mandos: todos los juegos lo siguen salvo que los personalices.",
+    "open": "Ajustes de mandos",
+    "same2": "Igual que el jugador 1",
+    "same2Text": "El jugador 2 usa la distribución del jugador 1. Desactívalo para darle una propia.",
+    "player1Text": "El primer mando, o las teclas del jugador 1 en el teclado.",
+    "player2Text": "El segundo mando, o las teclas del jugador 2 en el teclado: esta distribución vale para ambos.",
+    "keyboardMap": "El teclado, con las teclas de cada jugador",
+    "keyBoth": "Ambos jugadores (conflicto)",
+    "keyReserved": "Reservada para el lanzador y el reproductor",
+    "keyMoves": "Una tecla del otro jugador pasa a este.",
+    "device": "Tu mando",
+    "deviceAuto1": "El primer mando conectado",
+    "deviceAuto2": "El segundo mando conectado",
+    "deviceMissing": "{{name}} (no conectado)",
+    "deviceKeyboard": "Teclado",
+    "deviceKeyboardText": "Este jugador juega con el teclado, con sus teclas en Teclado.",
+    "padDefault": "Mando (por defecto del juego)",
+    "yourControllers": "Jugador 1: {{p1}} · Jugador 2: {{p2}}"
   },
   "layouts": {
     "default": "Del juego",
@@ -358,5 +402,31 @@
     "viewRelease": "Página de la versión",
     "noNotes": "Esta versión no tiene notas.",
     "openFailed": "No se pudo abrir la página de la versión."
+  },
+  "controlsPage": {
+    "description": "Configura tu mando una vez: todos los juegos siguen estos ajustes salvo que personalices uno en su página.",
+    "layouts": "Distribuciones",
+    "layoutsText": "Los juegos tienen botones distintos, así que cada tipo de juego tiene su propia distribución.",
+    "families": {
+      "kof": "KOF y otros",
+      "sf4": "Street Fighter IV",
+      "bb": "BlazBlue y otros"
+    },
+    "usedBy": "Lo usan: {{games}}",
+    "noGames": "Aún no hay juegos de este tipo en tu biblioteca.",
+    "customized": "Juegos personalizados",
+    "customizedText": "Estos juegos usan una distribución o teclas propias.",
+    "followAgain": "Seguir estos ajustes",
+    "noneCustomized": "Ninguno: todos los juegos siguen estos ajustes.",
+    "keyboardText": "Dos jugadores en un teclado, para todos los juegos. Las teclas de cada jugador funcionan como un mando: los botones pulsan lo que dice la distribución de arriba. Haz clic en una tecla y pulsa la nueva (Retroceso la borra, Escape cancela)."
+  },
+  "settings": {
+    "title": "Ajustes",
+    "storage": "Datos y línea de comandos",
+    "tabs": {
+      "general": "General",
+      "controls": "Mandos",
+      "build": "Compilación"
+    }
   }
 }

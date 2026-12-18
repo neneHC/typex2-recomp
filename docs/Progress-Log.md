@@ -2,6 +2,23 @@
 
 Milestones, newest first. `git log` has the details.
 
+## 2026-12-18: Our own GLSL → SPIR-V compiler; no C++ left in the build
+
+- `gfx/glsl_spv.c` (about 2,700 lines of C) replaces glslang in the Vulkan backend: a preprocessor, a parser and a SPIR-V 1.3 generator for the GLSL subset our translators and the backend's own shaders use (std140 / std430 blocks, push constants, samplers including shadow, structured control flow, user functions inlined at their calls, constant folding). The build no longer compiles any C++ of ours: the root project is C only, and the Android core no longer links libc++ (SDL still compiles its own few C++ files on Android).
+- Verified offline against glslang: every shader dumped from the 14 games (plus the backend's DXT and overlay shaders), in every define variant, 3,143 modules: all pass `spirv-val --target-env vulkan1.1`, and the operation counts match glslang's (after inlining its output) except selects used for side-effect-free `?:`. RelaxedPrecision decorations match glslang's on every arithmetic operation of the mediump variants.
+- On the tablet (Vulkan): KOF XII, XIII, XIII Climax, BlazBlue CS, KOF MI RA and KOF 2002 UM run their attract modes with no compile failure; KOF MI RA's movie matches the GL renderer. The SPIR-V cache moved to `vk-spv.pack` (the old glslang caches are deleted on load).
+
+## 2026-12-18: The recompiler in Rust
+
+- `x2recomp` (2,300 lines of C++) and the C++ tools (`arc`, `kofarc`, `lifttest`) are now Rust, in one Cargo workspace at the top of the repository (the launcher stays a separate Cargo project). The project's languages are C (runtime) and Rust (recompiler, tools, launcher back end), plus TypeScript for the launcher's front end. glslang, linked into the runtime for Vulkan, is the only C++ left, and it is third-party.
+- A line-for-line port: Capstone through its raw C API (`capstone-sys`, which compiles the bundled Capstone 5.0.6 from source), the same maps and sets in the same order, the same format strings. Verified against the C++ build linked to the same Capstone: all 13 game and launcher executables give byte-identical `gen/` output (also with `--no-natives` and `--entry`), the lifter-test emitter writes identical `tests.c` files, and `lifttest` prints identical results for SSF4 AE's 2,362 tests with the same random inputs (`std::mt19937` ported). The `gen/` folders made by the earlier Homebrew Capstone 5.0.9 build are identical too.
+- `kofarc` decrypts TXAC through the runtime's `txac.c` as before, finding the key itself (no `dirent.h` under MSVC); `arc` inflates with `flate2`. CMake runs cargo for each program and copies it to its old path (`build/recompiler/x2recomp`, `build/tools/arc`, ...), so the kit, CI and the docs keep their paths; `X2_FETCH_CAPSTONE` and the Capstone packages are gone.
+
+## 2026-12-17: Console controller layouts by default
+
+- Each game's default pad layout (`padmap.c`, the launcher's `controls.ts`) is now its PS3 / Xbox 360 version's, from the console manuals and guides: every KOF as KOF XII / XIII (A C on Square Triangle, B D on Cross Circle, L1 A+C, L2 B+D, R1 A+B, R2 C+D); BlazBlue CS's PS3 face buttons for BlazBlue CT / CS, Chaos Breaker and Samurai Shodown EoD (A B C D on Square Triangle Circle Cross); Persona 4 Arena's own (A B C D on Square Cross Triangle Circle). SSF4 AE's default already was the PS3 one.
+- Not found for any console: Samurai Shodown Sen's and Dark Awake's (Chaos Breaker's PS3 port) full button maps, KOF '98 UM's and 2002 UM's shoulders; those games follow their family.
+
 ## 2026-12-14: Chaos Breaker's MIDI music (DirectMusic)
 
 - Chaos Breaker plays its 38 BGM tracks (`sound/midi/NN.mid`) through DirectMusic 8; `CoCreateInstance(CLSID_DirectMusic)` failed, so the game ran silent apart from its sound effects (reported in [#12](https://github.com/PabloVSouza/typex2-recomp/issues/12)).

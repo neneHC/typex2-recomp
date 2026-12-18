@@ -1,26 +1,26 @@
 /* Gamepad face/shoulder buttons → cabinet buttons, shared by both front ends.
  *
- * The default follows FinalBurn Neo's Neo Geo layout for the "Modern" RetroPad
- * (retro_input.cpp: Neo Geo "fire 1-4" on Y B X A, macros AB CD ABC BCD on
- * R2 R1 L2 L1): left face A, bottom B, top C, right D, R2 A+B, R1 C+D,
- * L2 A+B+C, L1 B+C+D, so a RetroArch remap made for FBNeo works unchanged.
- * L3 / R3 do nothing (frontends often use them as hotkeys). Coin
- * (Select / Back) held for X2_PAD_HOLD_SECONDS presses the cabinet's Test
- * switch.
+ * The default is KOF XII / XIII's Xbox 360 and PS3 pad: left face A (light
+ * punch), bottom B (light kick), top C (heavy punch), right D (heavy kick),
+ * L1 A+C, L2 B+D, R1 A+B (evade), R2 C+D (blowback), the same in every KOF.
+ * L3 / R3 do nothing (frontends often use them as hotkeys). Coin (Select /
+ * Back) held for X2_PAD_HOLD_SECONDS presses the cabinet's Test switch.
  *
- * Other games get their own default (x2_game->id): SSF4 AE punches on Y X R1,
- * kicks on B A R2, L1 / L2 = three punches / kicks; BlazBlue CS A B C on
- * Y X R1, D on B, A = B+C, R2 = A+B, L1 = A+B+C, L2 = A+B+C+D (Calamity Trigger
- * too).
+ * Other games get their own default (x2_game->id), from their console versions:
+ * SSF4 AE punches on Y X R1, kicks on B A R2, L1 / L2 = three punches / kicks;
+ * BlazBlue CS (PS3) A B C D on X Y B A, R1 = B+C, R2 = A+B, L1 = A+B+C,
+ * L2 = A+B+C+D (Calamity Trigger, Chaos Breaker, Samurai Shodown EoD too);
+ * Persona 4 Arena A B C D on X A Y B, shoulders as BlazBlue.
  *
  * X2_PAD overrides the map as "button=keys" pairs, e.g.
- *   X2_PAD=south=b,east=ab,west=d,north=cd,l1=e,r1=f,l2=a,r2=abc,l3=t
+ *   X2_PAD=south=b,east=ab,west=d,north=cd,l1=c,r1=bcd,l2=a,r2=abc,l3=t
  * buttons: south east west north l1 r1 l2 r2 l3 r3; keys: any of a b c d e f (KOF's
  * A-F), 1-6 (cabinet SHOT1-6, any game), t (Test),
  * v (Service), or "-" for nothing. Positions are physical: south = bottom
  * face button (RetroPad B, Xbox A), east = right (RetroPad A), west = left
- * (RetroPad Y), north = top (RetroPad X). The letters are KOF's A-D, which sit
- * on cabinet SHOT1 (A), SHOT4 (B), SHOT2 (C), SHOT5 (D); see jvs.h. */
+ * (RetroPad Y), north = top (RetroPad X). The letters are KOF's A-F, which sit
+ * on cabinet SHOT1 (A), SHOT4 (B), SHOT2 (C), SHOT5 (D), plus E F on the spare SHOT3, SHOT6; see
+ * jvs.h. */
 #pragma once
 #include <stdbool.h>
 #include <stdint.h>
@@ -32,14 +32,16 @@ enum { X2P_SOUTH, X2P_EAST, X2P_WEST, X2P_NORTH, X2P_L1, X2P_R1, X2P_L2, X2P_R2,
 #define X2_PAD_TEST 0x0001
 #define X2_PAD_HOLD_SECONDS 2.0
 
-/* JVS player bits for each button (read X2_PAD on first call) */
+/* JVS player bits for each button (read X2_PAD on first call): player 1's */
 const uint16_t *x2_padmap(void);
-/* X2_PAD changed (the libretro core options): the next x2_padmap() reads it again */
+/* the same for player 0 or 1: player 2 reads X2_PAD2 when it is set, else X2_PAD (same syntax) */
+const uint16_t *x2_padmap_player(int player);
+/* X2_PAD / X2_PAD2 changed (the libretro core options): the next x2_padmap() reads them again */
 void x2_padmap_reload(void);
 /* "A+B" style label of a bit set ("-" if none), for input descriptors */
 void x2_padmap_label(uint16_t bits, char out[16]);
 /* KOF's button A..F (0..5) as cabinet switch bits for the running game (KOF XII: SHOT1 4 2 5 3 6;
-   KOF 2002 UM: SHOT1-6) */
+   KOF 2002 UM: SHOT1-6); 0 out of range */
 uint16_t x2_kof_button(int i);
 /* true once coin has been held long enough to mean Test (one slot per player) */
 bool x2_padmap_hold_test(int slot, bool coin_down);

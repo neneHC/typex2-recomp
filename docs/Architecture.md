@@ -7,16 +7,16 @@ runtime/ (C): memory, threads, Win32/D3D9/DSound/DirectShow,               └�
               JVS I/O, GL renderer; SDL3 or libretro platform layer
 ```
 
-## Recompiler (`recompiler/`, C++20, capstone)
+## Recompiler (`recompiler/`, Rust, Capstone)
 
-1. **Discovery** (`discover.cpp`). Recursive descent from the entry point,
+1. **Discovery** (`discover.rs`). Recursive descent from the entry point,
    exports, relocated code pointers and known table patterns finds every
    function.
    - MSVC CRT `_trandisp` descriptors become entry points.
    - Gaps between known functions are tried as candidates, once each.
    - Code that discovery still misses shows up at run time as "jump to unknown
      guest address". Pass `--entry 0xADDR`, or teach discovery the pattern.
-2. **Lifting** (`lift.cpp`). Each x86 function becomes one C function.
+2. **Lifting** (`lift.rs`, SSE and MMX in `lift_vec.rs`). Each x86 function becomes one C function.
    - **Registers and flags.** General registers and EFLAGS are C locals; the
      compiler removes dead flag computations.
    - **FPU and vectors.** x87 is modelled with doubles; SSE and MMX use unions.
@@ -49,7 +49,7 @@ runtime/ (C): memory, threads, Win32/D3D9/DSound/DirectShow,               └�
 | Threads, sync, the dispatcher for indirect calls | `thread.c`, `dispatch.c`, `hle/k32_sync.c` |
 | Win32 | `hle/k32_*.c`, `hle/user32.c`, `hle/gdi32.c`, ... |
 | Direct3D 9, D3DX, effects | `hle/d3d9.c`, `hle/d3dx9.c`, `hle/d3dx_effect.c`, `gfx/fx.c` |
-| Shader translation | `gfx/sm3_glsl.c` (bytecode → GLSL), `gfx/d3dasm.c` (assembly, ps_1_x → ps_2_0), `gfx/hlsl_glsl.c` (HLSL source) |
+| Shader translation | `gfx/sm3_glsl.c` (bytecode → GLSL / MSL / Vulkan GLSL), `gfx/d3dasm.c` (assembly, ps_1_x → ps_2_0), `gfx/hlsl_glsl.c` (HLSL source), `gfx/glsl_spv.c` (Vulkan GLSL → SPIR-V, no external compiler) |
 | Fixed-function pipeline | `gfx/ffp.c`: FVF → vertex declaration, vertex format and texture stage states → generated vs_2_0 / ps_2_0 bytecode (cached per state in `hle/d3d9.c`); its constants live in reserved registers (c248-c252, ps c222) that the game's own values are restored to before its next shader draw |
 | Renderer | `gfx/gfx_gl*.c`: commands recorded per frame by the guest, replayed on the platform thread |
 | Sound, movies | `hle/dsound.c`, `hle/dmusic.c` (MIDI music), `hle/xact.c`, `hle/dshow.c`, `video_ffmpeg.c` |

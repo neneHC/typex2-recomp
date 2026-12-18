@@ -155,6 +155,7 @@ fn load_state(state: State<AppState>) -> Result<Value> {
         "ndk": config.ndk,
         "jobs": config.jobs,
         "language": config.language,
+        "controls": config.controls,
         "check_updates": !config.no_update_check,
         "job": state.jobs.running(),
         "running": running,
@@ -326,12 +327,35 @@ fn save_game_settings(state: State<AppState>, id: String, settings: GameSettings
     state.update(|c| {
         let g = c.games.iter_mut().find(|g| g.id == id).ok_or("Unknown game.")?;
         g.settings = settings;
-        // Android: the game folder's x2.env holds them, for ES-DE launches too
-        #[cfg(target_os = "android")]
-        android::write_env(g)?;
-        // desktop: a copy in the data folder, for x2-player started without the launcher
-        #[cfg(not(target_os = "android"))]
-        recomp::write_player_env(&state.data, &g.id, &g.settings).map_err(|e| e.to_string())?;
+        let g = c.games.iter().find(|g| g.id == id).ok_or("Unknown game.")?;
+        write_game_env(&state.data, g, &c.controls)
+    })
+}
+
+/// Where the game's settings (with its controls, or the controller settings') are read when the
+/// launcher is not the one starting it. Android: the game folder's x2.env, for ES-DE launches too;
+/// desktop: a copy in the data folder, for x2-player started without the launcher.
+fn write_game_env(data: &Path, g: &GameEntry, controls: &config::Controls) -> Result<()> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = data;
+        android::write_env(g, controls)
+    }
+    #[cfg(not(target_os = "android"))]
+    recomp::write_player_env(data, &g.id, &g.settings.resolved(&g.id, controls)).map_err(|e| e.to_string())
+}
+
+/// The controller settings: saved, then written for every game that follows it.
+#[tauri::command]
+fn save_controls(state: State<AppState>, controls: config::Controls) -> Result<()> {
+    state.update(|c| {
+        c.controls = controls;
+        for g in c.games.iter().filter(|g| !g.settings.owns_controls()) {
+            // a game whose folder is gone (Android: not mounted) is written when next saved
+            if let Err(e) = write_game_env(&state.data, g, &c.controls) {
+                eprintln!("{}: {e}", g.id);
+            }
+        }
         Ok(())
     })
 }
@@ -457,7 +481,7 @@ fn launch(app: AppHandle, state: State<AppState>, id: String) -> Result<()> {
         if android::pack_status(&id)["state"] != "ready" {
             return Err("Send this game's Android pack from the launcher on your computer first.".into());
         }
-        android::write_env(&entry)?;
+        android::write_env(&entry, &config.controls)?;
         android::play(&entry.path)
     }
     #[cfg(not(target_os = "android"))]
@@ -476,7 +500,7 @@ fn launch_desktop(app: AppHandle, state: &AppState, config: &Config, entry: Game
     if running.is_some() {
         return Err("A game is already running.".into());
     }
-    let (env, args) = entry.settings.launch();
+    let (env, args) = entry.settings.resolved(&entry.id, &config.controls).launch();
     let mut cmd = Command::new(&player);
     cmd.arg(&entry.path)
         .arg("--game-lib")
@@ -516,6 +540,18 @@ fn launch_desktop(app: AppHandle, state: &AppState, config: &Config, entry: Game
         return;
     });
     Ok(())
+}
+
+/// The controllers x2-player sees, by name (the controller settings' choice; matched by
+/// X2_PLAYER1 / 2). Android: none here, the page lists them itself.
+#[tauri::command]
+async fn list_pads(state: State<'_, AppState>) -> Result<Vec<String>> {
+    let Some(player) = state.kit().ok().and_then(|k| k.player.clone()) else { return Ok(vec![]) };
+    let out = tauri::async_runtime::spawn_blocking(move || Command::new(player).arg("--list-pads").output())
+        .await
+        .map_err(|e| e.to_string())?
+        .map_err(|e| e.to_string())?;
+    Ok(String::from_utf8_lossy(&out.stdout).lines().filter_map(|l| l.strip_prefix("pad ")).map(|s| s.trim().to_string()).collect())
 }
 
 /// One controller button for the layout editor: x2-player opens a small window and prints
@@ -567,7 +603,7 @@ pub fn run() {
             // settings saved before x2-player could read them from the data folder
             #[cfg(not(target_os = "android"))]
             for g in &config.games {
-                let _ = recomp::write_player_env(&data, &g.id, &g.settings);
+                let _ = recomp::write_player_env(&data, &g.id, &g.settings.resolved(&g.id, &config.controls));
             }
             // x2-player on PATH follows the app if it moved
             #[cfg(not(target_os = "android"))]
@@ -597,6 +633,8 @@ pub fn run() {
             set_data_folder,
             stop,
             read_pad,
+            list_pads,
+            save_controls,
             save_language,
             save_update_check,
             list_devices,

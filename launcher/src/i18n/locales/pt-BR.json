@@ -16,7 +16,8 @@
     "export": "Exportar",
     "tools": "Ferramentas",
     "log": "Log",
-    "about": "Sobre"
+    "about": "Sobre",
+    "settings": "Configurações"
   },
   "jobs": {
     "build": "Compilação",
@@ -163,7 +164,7 @@
     "title": "Controles",
     "description": "Qual botão do controle aciona cada botão do gabinete.",
     "layout": "Layout",
-    "layoutText": "Um ponto de partida; altere botões individuais abaixo.",
+    "layoutText": "Um controle ou um arcade stick: coloca os botões do jogo nele. Mude botões avulsos abaixo.",
     "custom": "Personalizado",
     "assign": "Atribuir",
     "pressButton": "Aperte um botão do seu controle…",
@@ -196,7 +197,50 @@
       "throw": "agarrão"
     },
     "controller": "Controle",
-    "keyboard": "Teclado"
+    "keyboard": "Teclado",
+    "connected": "Controle: {{name}}",
+    "noPad": "Nenhum controle detectado ainda",
+    "unknownPad": "Os nomes dos botões dele são desconhecidos: escolha Xbox ou PlayStation conforme o que está impresso nele.",
+    "buttonNames": "Nomes dos botões",
+    "buttonNamesText": "Conecte um controle e aperte qualquer botão: os nomes dos botões dele aparecem abaixo. Ou escolha você mesmo.",
+    "auto": "Automático",
+    "diagram": "Layout do controle",
+    "move": "Mover",
+    "coin": "Ficha",
+    "start": "Start",
+    "nothing": "Nada",
+    "pickTitle": "Mudar um botão",
+    "pick": "Clique em um botão no desenho e escolha o que ele aperta.",
+    "presses": "{{button}} aperta",
+    "buttonNamesDetected": "Os nomes seguem este controle; escolha outros se não baterem com os impressos nele.",
+    "arts": {
+      "pad": "Controle",
+      "stick4": "Arcade stick: 4 em fila",
+      "stick33": "Arcade stick: 3 + 3",
+      "stick44": "Arcade stick: 4 + 4",
+      "stick44l": "Arcade stick: 4 + 4, LB / LT primeiro"
+    },
+    "customize": "Personalizar para este jogo",
+    "customizeOn": "Este jogo tem layout e teclas próprios. Desligue para voltar a seguir Configurações → Controles.",
+    "customizeOff": "Este jogo segue Configurações → Controles. Ligue para mudar os botões dele aqui.",
+    "setupText": "Configure uma vez em Configurações → Controles: todo jogo segue, a menos que seja personalizado.",
+    "open": "Configurações de controle",
+    "same2": "Igual ao jogador 1",
+    "same2Text": "O jogador 2 usa o layout do jogador 1. Desligue para dar ao jogador 2 um próprio.",
+    "player1Text": "O primeiro controle, ou as teclas do jogador 1 no teclado.",
+    "player2Text": "O segundo controle, ou as teclas do jogador 2 no teclado: este layout vale para os dois.",
+    "keyboardMap": "O teclado, com as teclas de cada jogador",
+    "keyBoth": "Os dois jogadores (conflito)",
+    "keyReserved": "Reservada para o launcher e o player",
+    "keyMoves": "Uma tecla do outro jogador passa para este.",
+    "device": "Seu controle",
+    "deviceAuto1": "O primeiro controle conectado",
+    "deviceAuto2": "O segundo controle conectado",
+    "deviceMissing": "{{name}} (não conectado)",
+    "deviceKeyboard": "Teclado",
+    "deviceKeyboardText": "Este jogador joga no teclado, com as teclas em Teclado.",
+    "padDefault": "Controle (padrão do jogo)",
+    "yourControllers": "Jogador 1: {{p1}} · Jogador 2: {{p2}}"
   },
   "layouts": {
     "default": "Padrão do jogo",
@@ -358,5 +402,31 @@
     "viewRelease": "Página da versão",
     "noNotes": "Esta versão não tem notas.",
     "openFailed": "Não foi possível abrir a página da versão."
+  },
+  "controlsPage": {
+    "description": "Configure seu controle uma vez: todo jogo segue estas configurações, a menos que você personalize na página dele.",
+    "layouts": "Layouts",
+    "layoutsText": "Os jogos têm botões diferentes, então cada tipo de jogo tem seu próprio layout.",
+    "families": {
+      "kof": "KOF e outros",
+      "sf4": "Street Fighter IV",
+      "bb": "BlazBlue e outros"
+    },
+    "usedBy": "Usado por: {{games}}",
+    "noGames": "Nenhum jogo deste tipo na sua biblioteca ainda.",
+    "customized": "Jogos personalizados",
+    "customizedText": "Estes jogos usam layout ou teclas próprios.",
+    "followAgain": "Seguir estas configurações",
+    "noneCustomized": "Nenhum: todo jogo segue estas configurações.",
+    "keyboardText": "Dois jogadores em um teclado, para todos os jogos. As teclas de cada jogador funcionam como um controle: os botões apertam o que o layout acima diz. Clique numa tecla e aperte a nova (Backspace apaga, Esc cancela)."
+  },
+  "settings": {
+    "title": "Configurações",
+    "storage": "Dados e linha de comando",
+    "tabs": {
+      "general": "Geral",
+      "controls": "Controles",
+      "build": "Compilação"
+    }
   }
 }

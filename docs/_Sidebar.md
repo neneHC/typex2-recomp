@@ -4,6 +4,7 @@
 - [Game status](Game-Status.md)
 - [Known issues](Known-Issues.md)
 - [Progress log](Progress-Log.md)
+- [Changelog](Changelog.md)
 - [Project policy: no piracy](Policy.md)
 - [Proposal: on-device builds](On-Device-Builds.md)
 
@@ -31,7 +32,9 @@
 
 **Development**
 - [Building from source](Building.md)
+- [Contributing](Contributing.md)
 - [Architecture](Architecture.md)
 - [Porting a game](Porting-a-Game.md)
 - [Debugging](Debugging.md)
 - [Hardware](Hardware.md)
+- [Third-party software](Third-Party.md)

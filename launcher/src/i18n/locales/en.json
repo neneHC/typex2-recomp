@@ -16,7 +16,8 @@
     "export": "Export",
     "tools": "Build tools",
     "log": "Log",
-    "about": "About"
+    "about": "About",
+    "settings": "Settings"
   },
   "jobs": {
     "build": "Build",
@@ -162,7 +163,7 @@
     "title": "Controls",
     "description": "Which controller button presses each of the cabinet's buttons.",
     "layout": "Layout",
-    "layoutText": "A starting point; change single buttons below.",
+    "layoutText": "A controller or an arcade stick: puts the game's buttons on it. Change single buttons below.",
     "custom": "Custom",
     "assign": "Assign",
     "pressButton": "Press a button on your controller…",
@@ -195,7 +196,50 @@
       "throw": "throw"
     },
     "controller": "Controller",
-    "keyboard": "Keyboard"
+    "keyboard": "Keyboard",
+    "connected": "Controller: {{name}}",
+    "noPad": "No controller seen yet",
+    "unknownPad": "Its button names are not known: pick Xbox or PlayStation to match the ones printed on it.",
+    "buttonNames": "Button names",
+    "buttonNamesText": "Connect a controller and press any button on it: its button names are shown below. Or pick them yourself.",
+    "auto": "Automatic",
+    "diagram": "Controller layout",
+    "move": "Move",
+    "coin": "Coin",
+    "start": "Start",
+    "nothing": "Nothing",
+    "pickTitle": "Change a button",
+    "pick": "Click a button on the picture, then choose what it presses.",
+    "presses": "{{button}} presses",
+    "buttonNamesDetected": "The names follow this controller; pick others if they don't match the ones printed on it.",
+    "arts": {
+      "pad": "Controller",
+      "stick4": "Arcade stick: 4 in a row",
+      "stick33": "Arcade stick: 3 + 3",
+      "stick44": "Arcade stick: 4 + 4",
+      "stick44l": "Arcade stick: 4 + 4, LB / LT first"
+    },
+    "customize": "Customize for this game",
+    "customizeOn": "This game has its own layout and keys. Turn off to follow Settings → Controllers again.",
+    "customizeOff": "This game follows Settings → Controllers. Turn on to change its buttons here.",
+    "setupText": "Set it up once in Settings → Controllers: every game follows it unless customized.",
+    "open": "Controller settings",
+    "same2": "Same as player 1",
+    "same2Text": "Player 2 uses player 1's layout. Turn off to give player 2 their own.",
+    "player1Text": "The first controller, or the keyboard's player 1 keys.",
+    "player2Text": "The second controller, or the keyboard's player 2 keys: this layout applies to both.",
+    "keyboardMap": "The keyboard, with each player's keys",
+    "keyBoth": "Both players (a clash)",
+    "keyReserved": "Kept for the launcher and player",
+    "keyMoves": "A key of the other player moves to this one.",
+    "device": "Your controller",
+    "deviceAuto1": "The first controller connected",
+    "deviceAuto2": "The second controller connected",
+    "deviceMissing": "{{name}} (not connected)",
+    "deviceKeyboard": "Keyboard",
+    "deviceKeyboardText": "This player plays on the keyboard, with their keys under Keyboard.",
+    "padDefault": "Controller (game default)",
+    "yourControllers": "Player 1: {{p1}} · Player 2: {{p2}}"
   },
   "layouts": {
     "default": "Game default",
@@ -356,5 +400,31 @@
     "viewRelease": "Release page",
     "noNotes": "This release has no notes.",
     "openFailed": "Couldn't open the release page."
+  },
+  "controlsPage": {
+    "description": "Set up your controller once: every game follows these settings unless you customize it on its own page.",
+    "layouts": "Layouts",
+    "layoutsText": "Games differ in their buttons, so each kind of game has its own layout.",
+    "families": {
+      "kof": "KOF and others",
+      "sf4": "Street Fighter IV",
+      "bb": "BlazBlue and others"
+    },
+    "usedBy": "Used by: {{games}}",
+    "noGames": "No game of this kind in your library yet.",
+    "customized": "Customized games",
+    "customizedText": "These games use a layout or keys of their own.",
+    "followAgain": "Follow these settings",
+    "noneCustomized": "None: every game follows these settings.",
+    "keyboardText": "Two players on one keyboard, for every game. Each player's keys work as a controller: the buttons press what the layout above says. Click a key, then press the new one (Backspace clears it, Escape cancels)."
+  },
+  "settings": {
+    "title": "Settings",
+    "storage": "Data and command line",
+    "tabs": {
+      "general": "General",
+      "controls": "Controllers",
+      "build": "Build"
+    }
   }
 }

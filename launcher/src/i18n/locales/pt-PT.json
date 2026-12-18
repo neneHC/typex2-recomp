@@ -16,7 +16,8 @@
     "export": "Exportar",
     "tools": "Ferramentas",
     "log": "Registo",
-    "about": "Acerca de"
+    "about": "Acerca de",
+    "settings": "Definições"
   },
   "jobs": {
     "build": "Compilação",
@@ -163,7 +164,7 @@
     "title": "Comandos",
     "description": "Que botão do comando prime cada um dos botões da máquina.",
     "layout": "Esquema",
-    "layoutText": "Um ponto de partida; altere botões individuais abaixo.",
+    "layoutText": "Um comando ou um arcade stick: coloca nele os botões do jogo. Mude botões isolados abaixo.",
     "custom": "Personalizado",
     "assign": "Atribuir",
     "pressButton": "Prima um botão do comando…",
@@ -196,7 +197,50 @@
       "throw": "agarrão"
     },
     "controller": "Comando",
-    "keyboard": "Teclado"
+    "keyboard": "Teclado",
+    "connected": "Comando: {{name}}",
+    "noPad": "Ainda nenhum comando detetado",
+    "unknownPad": "Os nomes dos botões são desconhecidos: escolha Xbox ou PlayStation conforme o que está impresso nele.",
+    "buttonNames": "Nomes dos botões",
+    "buttonNamesText": "Ligue um comando e prima qualquer botão: os nomes dos botões aparecem abaixo. Ou escolha-os você.",
+    "auto": "Automático",
+    "diagram": "Esquema do comando",
+    "move": "Mover",
+    "coin": "Moeda",
+    "start": "Start",
+    "nothing": "Nada",
+    "pickTitle": "Mudar um botão",
+    "pick": "Clique num botão do desenho e escolha o que ele prime.",
+    "presses": "{{button}} prime",
+    "buttonNamesDetected": "Os nomes seguem este comando; escolha outros se não corresponderem aos impressos nele.",
+    "arts": {
+      "pad": "Comando",
+      "stick4": "Arcade stick: 4 em fila",
+      "stick33": "Arcade stick: 3 + 3",
+      "stick44": "Arcade stick: 4 + 4",
+      "stick44l": "Arcade stick: 4 + 4, LB / LT primeiro"
+    },
+    "customize": "Personalizar para este jogo",
+    "customizeOn": "Este jogo tem esquema e teclas próprios. Desligue para voltar a seguir Definições → Comandos.",
+    "customizeOff": "Este jogo segue Definições → Comandos. Ligue para mudar os botões aqui.",
+    "setupText": "Configure uma vez em Definições → Comandos: todos os jogos seguem, exceto se forem personalizados.",
+    "open": "Definições de comandos",
+    "same2": "Igual ao jogador 1",
+    "same2Text": "O jogador 2 usa o esquema do jogador 1. Desligue para dar ao jogador 2 um próprio.",
+    "player1Text": "O primeiro comando, ou as teclas do jogador 1 no teclado.",
+    "player2Text": "O segundo comando, ou as teclas do jogador 2 no teclado: este esquema vale para os dois.",
+    "keyboardMap": "O teclado, com as teclas de cada jogador",
+    "keyBoth": "Os dois jogadores (conflito)",
+    "keyReserved": "Reservada para o launcher e o player",
+    "keyMoves": "Uma tecla do outro jogador passa para este.",
+    "device": "O seu comando",
+    "deviceAuto1": "O primeiro comando ligado",
+    "deviceAuto2": "O segundo comando ligado",
+    "deviceMissing": "{{name}} (não ligado)",
+    "deviceKeyboard": "Teclado",
+    "deviceKeyboardText": "Este jogador joga no teclado, com as teclas em Teclado.",
+    "padDefault": "Comando (predefinição do jogo)",
+    "yourControllers": "Jogador 1: {{p1}} · Jogador 2: {{p2}}"
   },
   "layouts": {
     "default": "Predefinido do jogo",
@@ -358,5 +402,31 @@
     "viewRelease": "Página da versão",
     "noNotes": "Esta versão não tem notas.",
     "openFailed": "Não foi possível abrir a página da versão."
+  },
+  "controlsPage": {
+    "description": "Configure o seu comando uma vez: todos os jogos seguem estas definições, exceto se personalizar um na página dele.",
+    "layouts": "Esquemas",
+    "layoutsText": "Os jogos têm botões diferentes, por isso cada tipo de jogo tem o seu próprio esquema.",
+    "families": {
+      "kof": "KOF e outros",
+      "sf4": "Street Fighter IV",
+      "bb": "BlazBlue e outros"
+    },
+    "usedBy": "Usado por: {{games}}",
+    "noGames": "Ainda não há jogos deste tipo na sua biblioteca.",
+    "customized": "Jogos personalizados",
+    "customizedText": "Estes jogos usam um esquema ou teclas próprios.",
+    "followAgain": "Seguir estas definições",
+    "noneCustomized": "Nenhum: todos os jogos seguem estas definições.",
+    "keyboardText": "Dois jogadores num teclado, para todos os jogos. As teclas de cada jogador funcionam como um comando: os botões premem o que o esquema acima diz. Clique numa tecla e prima a nova (Backspace apaga, Esc cancela)."
+  },
+  "settings": {
+    "title": "Definições",
+    "storage": "Dados e linha de comandos",
+    "tabs": {
+      "general": "Geral",
+      "controls": "Comandos",
+      "build": "Compilação"
+    }
   }
 }
