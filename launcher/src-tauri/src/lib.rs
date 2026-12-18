@@ -502,6 +502,9 @@ fn launch_desktop(app: AppHandle, state: &AppState, config: &Config, entry: Game
     }
     let (env, args) = entry.settings.resolved(&entry.id, &config.controls).launch();
     let mut cmd = Command::new(&player);
+    if std::env::var_os("X2_LAUNCHER_SW_GL").is_some() {
+        cmd.env_remove("LIBGL_ALWAYS_SOFTWARE").env_remove("X2_LAUNCHER_SW_GL");
+    }
     cmd.arg(&entry.path)
         .arg("--game-lib")
         .arg(recomp::library_path(&state.data, &id))
@@ -547,7 +550,13 @@ fn launch_desktop(app: AppHandle, state: &AppState, config: &Config, entry: Game
 #[tauri::command]
 async fn list_pads(state: State<'_, AppState>) -> Result<Vec<String>> {
     let Some(player) = state.kit().ok().and_then(|k| k.player.clone()) else { return Ok(vec![]) };
-    let out = tauri::async_runtime::spawn_blocking(move || Command::new(player).arg("--list-pads").output())
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = Command::new(player);
+        if std::env::var_os("X2_LAUNCHER_SW_GL").is_some() {
+            cmd.env_remove("LIBGL_ALWAYS_SOFTWARE").env_remove("X2_LAUNCHER_SW_GL");
+        }
+        cmd.arg("--list-pads").output()
+    })
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())?;
@@ -559,7 +568,13 @@ async fn list_pads(state: State<'_, AppState>) -> Result<Vec<String>> {
 #[tauri::command]
 async fn read_pad(state: State<'_, AppState>) -> Result<Option<String>> {
     let player = state.kit()?.player.clone().ok_or("No x2-player for this computer.")?;
-    let out = tauri::async_runtime::spawn_blocking(move || Command::new(player).arg("--read-input").output())
+    let out = tauri::async_runtime::spawn_blocking(move || {
+        let mut cmd = Command::new(player);
+        if std::env::var_os("X2_LAUNCHER_SW_GL").is_some() {
+            cmd.env_remove("LIBGL_ALWAYS_SOFTWARE").env_remove("X2_LAUNCHER_SW_GL");
+        }
+        cmd.arg("--read-input").output()
+    })
         .await
         .map_err(|e| e.to_string())?
         .map_err(|e| e.to_string())?;
